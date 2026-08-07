@@ -1,62 +1,87 @@
 Chatwoot + osTicket Integration
 
-Integración automática entre Chatwoot y osTicket utilizando Node.js.
+Servicio de integración para conectar una plataforma de atención conversacional con un sistema de gestión de tickets mediante Webhooks y APIs REST.
 
-Este proyecto implementa un servicio de integración en tiempo real que recibe eventos desde Chatwoot mediante Webhooks, procesa la conversación, construye un transcript limpio y crea automáticamente tickets en osTicket cuando la conversación es cerrada o resuelta.
+El proyecto permite automatizar el traspaso de conversaciones desde Chatwoot hacia osTicket, transformando chats resueltos en tickets estructurados con su respectivo historial de conversación (transcript).
 
-------------------------------------------------------------
-ARQUITECTURA
+Desarrollado como solución de integración empresarial para optimizar procesos de soporte, reducir tareas manuales y mejorar la trazabilidad de requerimientos.
 
-Chatwoot → Webhook → Node.js Integration Service → osTicket API
+Arquitectura
+Cliente
+   |
+   v
+Chatwoot
+   |
+   | Webhook
+   v
+Node.js Integration Service
+   |
+   | API REST
+   v
+osTicket
+Características principales
+Integración mediante Webhooks de Chatwoot.
+Procesamiento automático de conversaciones.
+Generación de transcript estructurado.
+Filtrado de mensajes automáticos.
+Detección de conversaciones cerradas/resueltas.
+Creación automática de tickets en osTicket.
+Comunicación mediante APIs REST.
+Servicio desplegable mediante Node.js.
+Entorno de pruebas con Docker.
+Tecnologías utilizadas
+Backend / Integración
+Node.js
+JavaScript
+APIs REST
+Webhooks
+JSON
+Plataformas integradas
+Chatwoot
+osTicket
+Infraestructura
+Docker
+Docker Compose
+Linux / WSL2
+Componentes del sistema
+Chatwoot
 
-------------------------------------------------------------
-COMPONENTES
+Plataforma de atención al cliente utilizada para gestionar conversaciones.
 
-CHATWOOT
-Sistema principal de atención por chat.
-
-Sitio oficial:
-https://www.chatwoot.com
-
-NOTA IMPORTANTE:
-La carpeta chatwoot/ no está incluida completamente en este repositorio.
-Esto se debe a que Chatwoot es un sistema completo con múltiples servicios Docker, dependencias pesadas y su propio repositorio oficial:
+Repositorio oficial:
 
 https://github.com/chatwoot/chatwoot
 
-Este proyecto se enfoca únicamente en la integración personalizada entre Chatwoot y osTicket.
+osTicket
 
-------------------------------------------------------------
-
-OSTICKET
-Sistema de tickets utilizado como backend de soporte.
+Sistema de gestión de tickets utilizado como destino de los casos generados.
 
 Sitio oficial:
+
 https://osticket.com
 
-------------------------------------------------------------
+Integration Service
 
-INTEGRATION SERVICE (NODE.JS)
-Servicio principal del proyecto.
+Servicio desarrollado en Node.js encargado de:
 
-Responsable de:
-- Recibir webhooks desde Chatwoot
-- Normalizar y sanitizar mensajes
-- Construir transcript de conversación
-- Detectar cierre de conversación
-- Enviar ticket a osTicket vía API REST
+Recibir eventos desde Chatwoot.
+Procesar información de conversaciones.
+Generar transcript.
+Enviar tickets mediante API REST a osTicket.
 
 Archivos principales:
-- server.js
-- sender.js
 
-------------------------------------------------------------
-ESTRUCTURA DEL PROYECTO
+integration-service/
 
-proyecto_chatwoot/
+├── server.js
+├── sender.js
+├── package.json
+└── package-lock.json
+Estructura del proyecto
+chatwoot-osticket-integration/
 
-├── chatwoot/                  (NO incluido - proyecto externo)
-├── Osticket/                  (Docker setup osTicket)
+├── Osticket/
+│   └── docker-compose.yml
 
 ├── integration-service/
 │   ├── server.js
@@ -65,136 +90,92 @@ proyecto_chatwoot/
 │   └── package-lock.json
 
 ├── test_chat.html
+
 ├── .gitignore
+
 └── README.md
-
-------------------------------------------------------------
-REQUISITOS
-
-- Node.js 18+
-- Docker
-- Docker Compose
-- Git
-
-------------------------------------------------------------
-VARIABLES DE ENTORNO
-
-Ubicación:
-integration-service/.env
-
-Contenido:
-PORT=3001
-OSTICKET_API_KEY=TU_API_KEY
-
-------------------------------------------------------------
-INSTALACIÓN
-
-1. CLONAR REPOSITORIO
+Instalación
+Requisitos
+Node.js 18+
+Docker
+Docker Compose
+Git
+Clonar proyecto
 git clone https://github.com/Edwward2/chatwoot-osticket-integration.git
-cd chatwoot-osticket-integration
 
-2. INSTALAR DEPENDENCIAS
+cd chatwoot-osticket-integration
+Ejecutar Integration Service
 cd integration-service
+
 npm install
 
-3. INICIAR SERVICIO
 node server.js
 
+Servicio disponible:
 
-CHATWOOT (REQUERIDO PARA PRUEBAS)
-git clone https://github.com/chatwoot/chatwoot.git
-cd chatwoot
-docker compose -f docker-compose.production.yaml up -d
-
-Acceso:
-http://localhost:3000
-
-------------------------------------------------------------
-
-OSTICKET (DOCKER)
+http://localhost:3001
+Ejecutar osTicket
 cd Osticket
+
 docker compose up -d
 
 Acceso:
+
 http://localhost:8080
+Configuración Webhook Chatwoot
 
-------------------------------------------------------------
-CONFIGURACIÓN WEBHOOK CHATWOOT
+Endpoint:
 
-URL:
 http://TU_IP:3001/webhook
 
-EVENTOS:
-- conversation_updated
-- conversation_status_changed
+Eventos utilizados:
 
-------------------------------------------------------------
-FLUJO DEL SISTEMA
+conversation_updated
+conversation_status_changed
+Flujo del proceso
+Usuario inicia conversación en Chatwoot.
+Chatwoot genera evento mediante Webhook.
+Node.js recibe y procesa la información.
+Se limpia y estructura el historial.
+Al cerrar la conversación se genera un ticket.
+osTicket recibe la información mediante API REST.
+Ejemplo de resultado
 
-1. Cliente inicia conversación en Chatwoot
-2. Chatwoot envía eventos vía Webhook
-3. server.js recibe y procesa la conversación
-4. Se construye un transcript limpio
-5. Cuando la conversación se resuelve:
-6. sender.js envía datos a osTicket
-7. osTicket crea el ticket automáticamente
-
-------------------------------------------------------------
-EJEMPLO DE TRANSCRIPT
+Conversación Chatwoot:
 
 [Agente]
 Hola, ¿en qué puedo ayudarte?
 
 [Cliente]
-Necesito soporte
+Necesito soporte con mi cuenta.
 
-[Agente]
-Claro, revisaremos tu caso
+↓
 
-------------------------------------------------------------
-API OSTICKET
+Ticket generado en osTicket:
 
-ENDPOINT:
-POST /api/tickets.json
+Título:
+Chat Chatwoot #15
 
-PAYLOAD:
-{
-  "name": "Cliente",
-  "email": "cliente@test.com",
-  "subject": "Chat Chatwoot #15",
-  "message": "Transcript completo",
-  "topicId": 1,
-  "source": "API"
-}
+Contenido:
+Transcript completo de la conversación
+Estado del proyecto
 
-------------------------------------------------------------
-ESTADO ACTUAL
+Implementado:
 
-FUNCIONAL:
-- Webhooks desde Chatwoot
-- Normalización de mensajes
-- Filtrado de mensajes automáticos
-- Construcción de transcript
-- Envío automático a osTicket
-- Creación de tickets
+✅ Recepción de Webhooks
+✅ Procesamiento de conversaciones
+✅ Generación de transcript
+✅ Integración API REST osTicket
+✅ Creación automática de tickets
+✅ Despliegue mediante Docker
 
-------------------------------------------------------------
-COMPATIBILIDAD
+Objetivo del proyecto
 
-- Linux
-- Windows (Docker Desktop)
-- macOS
-- WSL2
+Proyecto desarrollado para demostrar capacidades en:
 
-------------------------------------------------------------
-PROPÓSITO DEL PROYECTO
-
-Este sistema fue desarrollado como integración real entre plataformas de atención al cliente y sistemas de ticketing.
-
-Demuestra habilidades en:
-- Node.js backend
-- APIs REST
-- Webhooks
-- Arquitectura de integración
-- Automatización de procesos
-- Sistemas reales empresariales
+Integración entre plataformas empresariales.
+Desarrollo backend con Node.js.
+Consumo y creación de APIs REST.
+Automatización de procesos operativos.
+Arquitecturas orientadas a eventos.
+Optimización de flujos de soporte TI.
