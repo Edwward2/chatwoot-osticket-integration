@@ -80,7 +80,7 @@ Usuario:
 
 ostadmin
 Password:
-(la que configuraste)
+(a configurar)
 
 17. Validar sistema
 Crear ticket manual desde:
@@ -135,7 +135,7 @@ docker compose down
 
 curl funiona osticket terminal
 curl -X POST http://localhost:8080/api/tickets.json \
--H "X-API-Key: 288DE964A557831A0697F47138F492DA" \
+-H "X-API-Key: xxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
 -H "Content-Type: application/json" \
 -d '{
   "name": "Test User",
